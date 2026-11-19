@@ -221,10 +221,14 @@ void Foil::traverseFoilFullScatter(Bunch* bunch, Bunch* lostbunch){
 		zrl = length;
 		foil_flag = checkFoilFlag(part_coord_arr[ip][0], part_coord_arr[ip][2]);
 
+		// Count each entering particle once, regardless of material steps.
+		if(foil_flag == 1) {
+			++nHits;
+		}
+
 		while(zrl > 0){
-			//If in the foil, tally the hit and start tracking
+			// Track the particle while it remains inside the foil.
 			if(foil_flag == 1) {
-				nHits++;
 				directionfac = getDirection(part_coord_arr[ip], syncPart);
 				rl = zrl * directionfac;
 
