@@ -81,7 +81,7 @@ extern "C" {
 	}
 
       /** Counts foil hits without modifying particle coordinates. */
-    static PyObject* Foil_traverseFoilGeometricalScatter(
+    static PyObject* Foil_traverseFoilCounter(
         PyObject* self, PyObject* pyBunch)
     {
 
@@ -95,14 +95,14 @@ extern "C" {
         if (!PyObject_TypeCheck(pyBunch, (PyTypeObject*)bunchType)) {
             PyErr_SetString(
                 PyExc_TypeError,
-                "traverseFoilGeometricalScatter expects a Bunch"
+                "traverseFoilCounter expects a Bunch"
             );
             return NULL;
         }
 
         Foil* cpp_Foil = (Foil*)((pyORBIT_Object*)self)->cpp_obj;
         Bunch* cpp_bunch = (Bunch*)((pyORBIT_Object*)pyBunch)->cpp_obj;
-        cpp_Foil->traverseFoilGeometricalScatter(cpp_bunch);
+        cpp_Foil->traverseFoilCounter(cpp_bunch);
 
         Py_RETURN_NONE;
     }
@@ -129,7 +129,7 @@ extern "C" {
 	static PyMethodDef FoilClassMethods[] = {
 		{ "traverseFoilFullScatter", Foil_traverseFoilFullScatter, METH_VARARGS,"Performs the foil scatter of the bunch."},
 		{ "traverseFoilSimpleScatter", Foil_traverseFoilSimpleScatter, METH_VARARGS,"Performs the foil scatter of the bunch."},
-        { "traverseFoilGeometricalScatter", Foil_traverseFoilGeometricalScatter, METH_O, "Counts particles inside the foil without scattering."},
+        { "traverseFoilCounter", Foil_traverseFoilCounter, METH_O, "Counts particles inside the foil without scattering."},
         {"getnHits", Foil_getnHits, METH_NOARGS, "Returns the accumulated number of foil hits. "},
    {NULL}
   	};

@@ -127,7 +127,7 @@ print("Stop.")
 
 def test_getnHits_counts_and_accumulates():
     foil_node = TeapotFoilNode(-0.1, 0.1, -0.1, 0.1, 400)
-    foil_node.setScatterChoice(2)  # Simple scattering
+    foil_node.setScatterChoice(2)  # Count only
 
     bunch = Bunch()
     bunch.mass(0.93827231)

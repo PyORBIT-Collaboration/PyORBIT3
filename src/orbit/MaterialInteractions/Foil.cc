@@ -151,7 +151,7 @@ void Foil::traverseFoilSimpleScatter(Bunch* bunch){
 
 }
 
-void Foil::traverseFoilGeometricalScatter(Bunch* bunch)  // Rename to a better description of what this actually does
+void Foil::traverseFoilCounter(Bunch* bunch)
 {
 
     bunch->compress();
