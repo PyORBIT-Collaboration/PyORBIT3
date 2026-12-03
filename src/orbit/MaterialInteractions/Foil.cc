@@ -44,6 +44,8 @@ Foil::Foil(double xmin, double xmax, double ymin, double ymax, double thick): Cp
 	thick_ = thick;
 	length_ = 0.0;
 	ma_ = 0;
+	nHits = 0;
+	nLost = 0;
 }
 
 ///////////////////////////////////////////////////////////////////////////
@@ -149,6 +151,26 @@ void Foil::traverseFoilSimpleScatter(Bunch* bunch){
 
 }
 
+void Foil::traverseFoilCounter(Bunch* bunch)
+{
+
+    bunch->compress();
+
+    const int nParts = bunch->getSize();
+    double** coords = bunch->coordArr();
+    int hitsThisPass = 0;
+
+    #pragma omp parallel for reduction(+:hitsThisPass) schedule(static)
+    for (int ip =0; ip < nParts; ++ip){
+        //coordinate order: x, xp, y, yp, z, dE
+        if (checkFoilFlag(coords[ip][0], coords[ip][2]) == 1){
+            ++hitsThisPass;
+            }
+        }
+
+    nHits += hitsThisPass;
+}
+
 
 ///////////////////////////////////////////////////////////////////////////
 //
@@ -199,10 +221,15 @@ void Foil::traverseFoilFullScatter(Bunch* bunch, Bunch* lostbunch){
 		zrl = length;
 		foil_flag = checkFoilFlag(part_coord_arr[ip][0], part_coord_arr[ip][2]);
 
+		// Count each entering particle once, regardless of material steps.
+		// Interpreting as one hit per particle not including interaction in the foil
+		if(foil_flag == 1) {
+			++nHits;
+		}
+
 		while(zrl > 0){
-			//If in the foil, tally the hit and start tracking
+			// Track the particle while it remains inside the foil.
 			if(foil_flag == 1) {
-				nHits++;
 				directionfac = getDirection(part_coord_arr[ip], syncPart);
 				rl = zrl * directionfac;
 
@@ -605,4 +632,20 @@ void Foil::loseParticle(Bunch* bunch, Bunch* lostbunch, int ip, int& nLost, int&
 	foil_flag = 0;
 	zrl = -1.;
 
+}
+
+///////////////////////////////////////////////////////////////////////////
+//
+// NAME
+//
+//   Foil::getnHits
+//
+// DESCRIPTION
+//
+//   Returns the accumulated number of foil hits.
+//
+///////////////////////////////////////////////////////////////////////////
+
+int Foil::getnHits() const {
+	return nHits;
 }
