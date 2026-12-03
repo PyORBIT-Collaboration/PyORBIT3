@@ -7,7 +7,6 @@
 #include "ParticleMacroSize.hh"
 #include "SyncPart.hh"
 
-/** Constructor */
 BunchTwissAnalysis::BunchTwissAnalysis() : CppPyWrapper(nullptr)
 {
 
@@ -17,10 +16,8 @@ BunchTwissAnalysis::BunchTwissAnalysis() : CppPyWrapper(nullptr)
     total_macrosize = 0.;
 }
 
-/** Destructor */
 BunchTwissAnalysis::~BunchTwissAnalysis() = default;
 
-/** Performs the Twiss analysis of the bunch */
 void BunchTwissAnalysis::analyzeBunch(Bunch* bunch)
 {
 
@@ -138,7 +135,6 @@ void BunchTwissAnalysis::analyzeBunch(Bunch* bunch)
     bunch_mass = syncPart->getMass();
 }
 
-/** Performs the bunch moments computations */
 void BunchTwissAnalysis::computeBunchMoments(Bunch* bunch, int order, int dispersionflag,
                                              int emitnormflag)
 {
@@ -262,7 +258,6 @@ double BunchTwissAnalysis::getCorrelation(int ic, int jc) const
     return (corr_arr[ic + 6 * jc] - avg_arr[ic] * avg_arr[jc]);
 }
 
-/** Returns the XY moment of the beam */
 double BunchTwissAnalysis::getBunchMoment(int i, int j) const
 {
     if (i < 0 || i > _order || j < 0 || j > _order || momentXY.empty())
@@ -270,7 +265,6 @@ double BunchTwissAnalysis::getBunchMoment(int i, int j) const
     return momentXY[static_cast<std::size_t>(j) * (_order + 1) + i];
 }
 
-/** Returns the average value for coordinate with index ic */
 double BunchTwissAnalysis::getAverage(int ic) const
 {
     if (ic < 0 || ic > 5)
@@ -278,19 +272,16 @@ double BunchTwissAnalysis::getAverage(int ic) const
     return avg_arr[ic];
 }
 
-/** Returns the total number of analysed macroparticles */
 int BunchTwissAnalysis::getGlobalCount() const
 {
     return count;
 }
 
-/** Returns the total macrosize */
 double BunchTwissAnalysis::getGlobalMacrosize() const
 {
     return total_macrosize;
 }
 
-/** Returns the emittance for index 0,1,2 - x,y,z planes. */
 double BunchTwissAnalysis::getEmittance(int ic) const
 {
     // for x and y the pure betatron emittance is computed (subtracting the dispersive contribution)
@@ -317,7 +308,6 @@ double BunchTwissAnalysis::getEmittance(int ic) const
     return emitt_rms;
 }
 
-/** Returns the normalized betatron emittance for index 0,1 - x,y planes. */
 double BunchTwissAnalysis::getEmittanceNormalized(int ic) const
 {
     if (ic < 0 || ic > 2)
@@ -327,7 +317,6 @@ double BunchTwissAnalysis::getEmittanceNormalized(int ic) const
     return this->getEmittance(ic) * bunch_gamma * bunch_beta;
 }
 
-/** Returns Twiss alpha (without dispersive part for x,y) for index 0,1,2 - x,y,z planes.*/
 double BunchTwissAnalysis::getAlpha(int ic) const
 {
     if (ic < 0 || ic > 2)
@@ -348,7 +337,6 @@ double BunchTwissAnalysis::getAlpha(int ic) const
     return alpha;
 }
 
-/** Returns Twiss beta (without dispersive part for x,y) for index 0,1,2 - x,y,z planes.*/
 double BunchTwissAnalysis::getBeta(int ic) const
 {
     if (ic < 0 || ic > 2)
@@ -369,7 +357,6 @@ double BunchTwissAnalysis::getBeta(int ic) const
     return beta;
 }
 
-/** Returns Twiss gamma (without dispersive part for x,y) for index 0,1,2 - x,y,z planes.*/
 double BunchTwissAnalysis::getGamma(int ic) const
 {
     if (ic < 0 || ic > 2)
@@ -389,7 +376,6 @@ double BunchTwissAnalysis::getGamma(int ic) const
     return gamma;
 }
 
-/** Returns Twiss dispersion function for index 0,1 - x,y planes.*/
 double BunchTwissAnalysis::getDispersion(int ic) const
 {
     if (ic < 0 || ic > 1)
@@ -400,7 +386,6 @@ double BunchTwissAnalysis::getDispersion(int ic) const
     return dispersion;
 }
 
-/** Returns Twiss dispersion_prime function for index 0,1 - x,y planes.*/
 double BunchTwissAnalysis::getDispersionDerivative(int ic) const
 {
     if (ic < 0 || ic > 1)
@@ -411,7 +396,6 @@ double BunchTwissAnalysis::getDispersionDerivative(int ic) const
     return dispersion_prime;
 }
 
-/** Returns the effective emittance for index 0,1 - x,y planes. */
 double BunchTwissAnalysis::getEffectiveEmittance(int ic) const
 {
     if (ic < 0 || ic > 2)
@@ -425,7 +409,6 @@ double BunchTwissAnalysis::getEffectiveEmittance(int ic) const
     return emitt_rms;
 }
 
-/** Returns effective Twiss alpha for index 0,1 - x,y planes.*/
 double BunchTwissAnalysis::getEffectiveAlpha(int ic) const
 {
     if (ic < 0 || ic > 2)
@@ -443,7 +426,6 @@ double BunchTwissAnalysis::getEffectiveAlpha(int ic) const
     return alpha;
 }
 
-/** Returns effective Twiss beta for index 0,1 - x,y planes.*/
 double BunchTwissAnalysis::getEffectiveBeta(int ic) const
 {
     if (ic < 0 || ic > 2)
@@ -461,7 +443,6 @@ double BunchTwissAnalysis::getEffectiveBeta(int ic) const
     return beta;
 }
 
-/** Returns effective Twiss gamma for index 0,1 - x,y planes.*/
 double BunchTwissAnalysis::getEffectiveGamma(int ic) const
 {
     if (ic < 0 || ic > 2)
