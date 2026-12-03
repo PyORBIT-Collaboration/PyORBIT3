@@ -17,8 +17,8 @@ from orbit.core.orbit_utils import random as orbit_random
 
 @pytest.mark.parametrize(
     "scatter, thickness",
-    [("geometrical", 400000), ("full", 400), ("full", 400000)],
-    ids=["geometrical-control", "full-400", "full-400000"],
+    [("counter", 400000), ("full", 400), ("full", 400000)],
+    ids=["counter-control", "full-400", "full-400000"],
 )
 def test_one_hit_per_particle_per_traversal(scatter, thickness):
     orbit_random.seed(0)
@@ -41,7 +41,7 @@ def test_one_hit_per_particle_per_traversal(scatter, thickness):
     if scatter == "full":
         foil.traverseFoilFullScatter(bunch, lost)
     else:
-        foil.traverseFoilGeometricalScatter(bunch)
+        foil.traverseFoilCounter(bunch)
 
     # Absorbed particles also entered once; losses do not change the expectation.
     assert bunch.getSize() + lost.getSize() == entering + 1

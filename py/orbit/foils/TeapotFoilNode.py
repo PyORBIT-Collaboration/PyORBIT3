@@ -31,7 +31,7 @@ class TeapotFoilNode(DriftTEAPOT):
         self.foil = Foil(xmin, xmax, ymin, ymax, thick)
         self.setType("foil teapot")
         self.setLength(0.0)
-        # Scattering routine: 0 = full (default), 1 = simple, 2 = geometrical.
+        # Foil mode: 0 = full scatter (default), 1 = simple scatter, 2 = count only.
         self.scatterChoice = 0
 
     def track(self, paramsDict):
@@ -45,7 +45,7 @@ class TeapotFoilNode(DriftTEAPOT):
         elif self.scatterChoice == 1:
             self.foil.traverseFoilSimpleScatter(bunch)
         else:
-            self.foil.traverseFoilGeometricalScatter(bunch)
+            self.foil.traverseFoilCounter(bunch)
 
 
     def setScatterChoice(self, choice):

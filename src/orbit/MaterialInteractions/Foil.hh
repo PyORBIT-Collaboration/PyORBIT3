@@ -26,7 +26,7 @@ public:
 	void traverseFoilSimpleScatter(Bunch* bunch);
 
 	/** Counts particles inside the foil without scattering or energy loss. */
-	void traverseFoilGeometricalScatter(Bunch* bunch);
+	void traverseFoilCounter(Bunch* bunch);
 
 	/** Returns the accumulated number of foil hits. */
 	int getnHits() const;
