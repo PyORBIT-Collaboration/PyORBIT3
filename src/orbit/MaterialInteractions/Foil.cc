@@ -151,7 +151,7 @@ void Foil::traverseFoilSimpleScatter(Bunch* bunch){
 
 }
 
-void Foil::traverseFoilGeometricalScatter(Bunch* bunch)
+void Foil::traverseFoilGeometricalScatter(Bunch* bunch)  // Rename to a better description of what this actually does
 {
 
     bunch->compress();
@@ -222,6 +222,7 @@ void Foil::traverseFoilFullScatter(Bunch* bunch, Bunch* lostbunch){
 		foil_flag = checkFoilFlag(part_coord_arr[ip][0], part_coord_arr[ip][2]);
 
 		// Count each entering particle once, regardless of material steps.
+		// Interpreting as one hit per particle not including interaction in the foil
 		if(foil_flag == 1) {
 			++nHits;
 		}
