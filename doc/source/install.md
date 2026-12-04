@@ -134,6 +134,31 @@ Meson uses PKG_CONFIG to discover packages. It could be useful to help it to fin
 PKG_CONFIG_PATH=/opt/lib/pkgconfig pip install --verbose .
 ```
 
+(optional-numpy-and-threading-support)=
+## Optional NumPy and threading support
+
+Pass each Meson option as a separate `--config-settings=setup-args=...` argument. These options default to `false` and can be enabled separately:
+
+| Meson option | Effect and requirements |
+|---|---|
+| `USE_NUMPY` | Adds `Bunch.addParticles()` and `Bunch.coordinates()`. Requires NumPy at build time and at runtime. Meson finds the headers through `numpy.pc`; the commands below use `numpy-config` from NumPy 2 or newer. |
+| `USE_OPENMP` | Enables OpenMP in supported kernels. Requires compiler and runtime support for OpenMP. |
+| `USE_FFTW_THREADS` | Links `fftw3_threads` so the 3D space-charge solver can run FFTs in parallel when OpenMP is enabled. Requires the threaded FFTW3 library. |
+
+The `numpy` pip extra installs NumPy for Python features such as bunch serialization. It does not enable `USE_NUMPY` or make the headers available during build configuration. After preparing the virtual environment, use the following commands for an editable build with the same three flags as the multithreaded CI job:
+
+```bash
+python -m pip install 'numpy>=2'
+numpy_pc_dir=$(numpy-config --pkgconfigdir)
+export PKG_CONFIG_PATH="$numpy_pc_dir${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
+python -m pip install --no-build-isolation --editable '.[numpy]' \
+  --config-settings=setup-args=-DUSE_NUMPY=true \
+  --config-settings=setup-args=-DUSE_OPENMP=true \
+  --config-settings=setup-args=-DUSE_FFTW_THREADS=true
+```
+
+Set `OMP_NUM_THREADS` before running PyORBIT to select the OpenMP thread count. The multithreaded CI job uses `OMP_NUM_THREADS=2`.
+
 (meson-primer)=
 # Meson Primer
 
@@ -180,9 +205,10 @@ Initialize new virtual environment and install packages
 python -m venv .mes
 source .mes/bin/activate
 pip install -U pip
-pip install -r requirements
+pip install -r requirements.txt
 ```
-Edit **meson.build** and set correct paths/flags for python/fftw3 headers and libraries
+
+Use the {ref}`optional-numpy-and-threading-support` build flags to configure NumPy and threading.
 
 ## 2. Build
 

@@ -45,9 +45,10 @@ Initialize new virtual environment and install packages
 python -m venv .mes
 source .mes/bin/activate
 pip install -U pip 
-pip install -r requirements
+pip install -r requirements.txt
 ```
-Edit **meson.build** and set correct paths/flags for python/fftw3 headers and libraries
+
+For optional NumPy and threading flags and their dependency paths, see the [installation guide](README.md#6-optional-numpy-and-threading-support).
 
 ## 2. Build
 
