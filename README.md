@@ -130,9 +130,26 @@ Meson uses PKG_CONFIG to discover packages. It could be useful to help it to fin
 PKG_CONFIG_PATH=/opt/lib/pkgconfig pip install --verbose .
 ```
 
-## 6. Activating OpenMP
-OpenMP (multithreading) support has been added to certain elements: the Linac gap elements, the 3D FFT space charge solver, bunch Twiss analysis and the teapot transforms. It needs to be manually activated during the installation using
+## 6. Optional NumPy and threading support
+
+Pass each Meson option as a separate `--config-settings=setup-args=...` argument. The following options default to `false` and can be enabled separately:
+
+| Meson option | Effect and requirements |
+|---|---|
+| `USE_NUMPY` | Adds `Bunch.addParticles()` and `Bunch.coordinates()`. Requires NumPy at build time and at runtime. Meson finds the headers through `numpy.pc`; the commands below use `numpy-config` from NumPy 2 or newer. |
+| `USE_OPENMP` | Enables OpenMP in supported kernels, including linac gaps, bunch Twiss analysis, and teapot transforms. Requires compiler and runtime support for OpenMP. |
+| `USE_FFTW_THREADS` | Links `fftw3_threads` so the 3D space-charge solver can run FFTs in parallel when OpenMP is enabled. Requires the threaded FFTW3 library. |
+
+The `numpy` pip extra installs NumPy for Python features such as bunch serialization. It does not enable `USE_NUMPY` or make the headers available during build configuration. After preparing the virtual environment in section 2, use the following commands for an editable build with the same three flags as the multithreaded CI job:
+
 ```bash
-pip install --config-settings=setup-args="-DUSE_OPENMP=true" --config-settings=setup-args="-DUSE_FFTW_THREADS=true" .
+python -m pip install 'numpy>=2'
+numpy_pc_dir=$(numpy-config --pkgconfigdir)
+export PKG_CONFIG_PATH="$numpy_pc_dir${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
+python -m pip install --no-build-isolation --editable '.[numpy]' \
+  --config-settings=setup-args=-DUSE_NUMPY=true \
+  --config-settings=setup-args=-DUSE_OPENMP=true \
+  --config-settings=setup-args=-DUSE_FFTW_THREADS=true
 ```
-The latter requires a multithreaded FFTW3 library, usually part of the the standard FFTW package. When enabled, the FFT will also be calculated in parallel. When disabled, all threads calculate the full transform in parallel (as in the MPI version).
+
+Set `OMP_NUM_THREADS` before running PyORBIT to select the OpenMP thread count. The multithreaded CI job uses `OMP_NUM_THREADS=2`.
