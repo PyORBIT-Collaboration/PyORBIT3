@@ -1,4 +1,6 @@
 import os
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from orbit.core.bunch import Bunch
 from orbit.core.foil import Foil
 import random
@@ -19,8 +21,6 @@ def read_lines(file):
 
 
 print("Start.")
-myfile = "out12.txt"
-myfile2 = "out13.txt"
 
 xmin = -0.050
 xmax = 0.050
@@ -30,7 +30,7 @@ ymax = 0.050
 thick = 400000
 
 foil = Foil(xmin, xmax, ymin, ymax, thick)
-script_dir = os.path.dirname(__file__)
+script_dir = Path(__file__).resolve().parents[1] / "inputs"
 parts_file = os.path.join(script_dir, "parts.dat")
 
 # ------------------------------
@@ -52,13 +52,16 @@ lostbunch = Bunch()
 lostbunch.addPartAttr("LostParticleAttributes")
 
 foil.traverseFoilFullScatter(b, lostbunch)
-b.dumpBunch(myfile)
-main_bunch_400000 = read_lines(myfile)
-print(main_bunch_400000)
-print("=========LOST BUNCH==========")
-lostbunch.dumpBunch(myfile2)
-lost_bunch_400000 = read_lines(myfile2)
-print(lost_bunch_400000)
+with TemporaryDirectory() as output_dir:
+    myfile = os.path.join(output_dir, "main_bunch.dat")
+    myfile2 = os.path.join(output_dir, "lost_bunch.dat")
+    b.dumpBunch(myfile)
+    main_bunch_400000 = read_lines(myfile)
+    print(main_bunch_400000)
+    print("=========LOST BUNCH==========")
+    lostbunch.dumpBunch(myfile2)
+    lost_bunch_400000 = read_lines(myfile2)
+    print(lost_bunch_400000)
 
 
 def test_main_bunch_400000_thickness():
@@ -79,7 +82,3 @@ def test_lost_bunch_400000_thickness():
 -0.011389086 -0.0026861197 0.010329863 -5.7315716e-06 -102.19636 -0.00013807739 0
 -0.017664141 0.00040303335 -0.0087506216 0.0042985987 -33.425301 -0.00068363343 0"""
     )
-
-
-os.remove(myfile)
-os.remove(myfile2)
