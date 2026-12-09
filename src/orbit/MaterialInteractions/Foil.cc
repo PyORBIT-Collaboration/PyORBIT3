@@ -15,26 +15,6 @@
 
 using namespace OrbitUtils;
 
-///////////////////////////////////////////////////////////////////////////
-//
-// NAME
-//
-//   Foil::Foil
-//
-// DESCRIPTION
-//   Constructs a foil
-//
-// PARAMETERS
-//   xmin: min horizontal foil position
-//   xmax: max horizontal foil position
-//   ymin: min vertical foil position
-//   ymax: max vertical foil position
-//
-// RETURNS
-//   int.
-//
-///////////////////////////////////////////////////////////////////////////
-
 Foil::Foil(double xmin, double xmax, double ymin, double ymax, double thick): CppPyWrapper(NULL)
 {
 	xmin_ = xmin;
@@ -47,23 +27,6 @@ Foil::Foil(double xmin, double xmax, double ymin, double ymax, double thick): Cp
 	nHits = 0;
 	nLost = 0;
 }
-
-///////////////////////////////////////////////////////////////////////////
-//
-// NAME
-//
-//   Foil::traverseFoilSimpleScatter
-//
-// DESCRIPTION
-//   Material scatters particles through a foil with simplified MCS scatter.
-//
-// PARAMETERS
-//	Bunch - The particle bunch
-//
-// RETURNS
-//   int.
-//
-///////////////////////////////////////////////////////////////////////////
 
 void Foil::traverseFoilSimpleScatter(Bunch* bunch){
 
@@ -171,24 +134,6 @@ void Foil::traverseFoilCounter(Bunch* bunch)
     nHits += hitsThisPass;
 }
 
-
-///////////////////////////////////////////////////////////////////////////
-//
-// NAME
-//
-//   Foil::traverseFoilFullScatter
-//
-// DESCRIPTION
-//   Material scatters particles through a foil. MCS and nuclear scattering.
-//
-// PARAMETERS
-//	Bunch - The particle bunch
-//  LostBunch
-//
-// RETURNS
-//   int.
-//
-///////////////////////////////////////////////////////////////////////////
 
 void Foil::traverseFoilFullScatter(Bunch* bunch, Bunch* lostbunch){
 
@@ -328,25 +273,14 @@ void Foil::traverseFoilFullScatter(Bunch* bunch, Bunch* lostbunch){
 	syncPart->setTime(newtime);
 }
 
-///////////////////////////////////////////////////////////////////////////
-//
-// NAME
-//
-//   Foil::checkFoilFlag
-//
-// DESCRIPTION
-//   Checks to see if a particle is located inside the foil region.
-//	 Returns 1 if the particle is in the Foil, 0 if it isn't.
-//
-// PARAMETERS
-//   x:      x coordinate of particle.
-//   y:      y coordinate of particle.
-//
-// RETURNS
-//   int.
-//
-///////////////////////////////////////////////////////////////////////////
-
+/**
+ * @brief Test whether a transverse position lies within the foil bounds.
+ *
+ * @param[in] x Horizontal particle coordinate in meters.
+ * @param[in] y Vertical particle coordinate in meters.
+ * @retval 1 The position lies inside the rectangle or on its boundary.
+ * @retval 0 The position lies outside the rectangle.
+ */
 int Foil::checkFoilFlag(double x, double y){
 
 	double xtemp = x, ytemp = y;
@@ -359,23 +293,16 @@ int Foil::checkFoilFlag(double x, double y){
 
 }
 
-//////////////////////////////////////////////////////////////////////////
-// NAME
-//   Drift Particle
-//
-// DESCRIPTION
-//   Drifts a single particle.
-//
-// PARAMETERS
-//   arr = reference to the particle coordinate array
-//   i = particle index
-//   length = length of the drift
-//
-// RETURNS
-//   Nothing
-//
-///////////////////////////////////////////////////////////////////////////
-
+/**
+ * @brief Drift one particle through a field-free length.
+ *
+ * Updates the transverse positions and longitudinal coordinate using the
+ * transverse slopes and the energy offset from the synchronous particle.
+ *
+ * @param[in,out] arr Particle coordinates in the order (x, xp, y, yp, z, dE).
+ * @param[in] syncpart Synchronous particle supplying reference kinematics.
+ * @param[in] length Longitudinal drift length in meters.
+ */
 void Foil::driftParticle(double* arr, SyncPart* syncpart, double length)
 {
     double KNL, phifac, dp_p;
@@ -392,25 +319,14 @@ void Foil::driftParticle(double* arr, SyncPart* syncpart, double length)
 }
 
 
-///////////////////////////////////////////////////////////////////////////
-//
-// NAME
-//
-//  Foil::getDirection
-//
-// DESCRIPTION
-//   Gets the normalized unit vector direction of particle momentum
-//
-// PARAMETERS
-//
-//	 coords: particle coordinates
-//   syncpart: the relevant synchronous particle
-//
-// RETURNS
-//   int.
-//
-///////////////////////////////////////////////////////////////////////////
-
+/**
+ * @brief Compute the factor that converts longitudinal distance to path length.
+ *
+ * @param[in] coords Particle coordinates supplying @c xp, @c yp, and @c dE.
+ * @param[in] syncpart Synchronous particle for the momentum normalization.
+ * @return The dimensionless factor sqrt(1 + (xp/f)^2 + (yp/f)^2), where f is
+ *         the ratio of particle momentum to synchronous momentum.
+ */
 double Foil::getDirection(double* coords, SyncPart* syncpart){
 
 	double pfac = Foil::getPFactor(coords, syncpart);
@@ -423,25 +339,14 @@ double Foil::getDirection(double* coords, SyncPart* syncpart){
 
 }
 
-///////////////////////////////////////////////////////////////////////////
-//
-// NAME
-//
-//   Foil::getPFac
-//
-// DESCRIPTION
-//   Gets the fractional deviation from sync part momentum (1 +dp/p)
-//
-// PARAMETERS
-//
-//	 coords: particle coordinates
-//   syncpart: the relevant synchronous particle
-//
-// RETURNS
-//   double.
-//
-///////////////////////////////////////////////////////////////////////////
-
+/**
+ * @brief Compute the ratio of particle momentum to synchronous momentum.
+ *
+ * @param[in] coords Particle coordinates supplying the kinetic energy offset @c dE.
+ * @param[in] syncpart Synchronous particle supplying the mass and reference energy.
+ * @return The dimensionless momentum ratio, equal to one plus the fractional
+ *         momentum deviation from the synchronous particle.
+ */
 double Foil::getPFactor(double* coords, SyncPart* syncpart){
 
 	double M = syncpart->getMass();
@@ -457,25 +362,13 @@ double Foil::getPFactor(double* coords, SyncPart* syncpart){
 
 }
 
-///////////////////////////////////////////////////////////////////////////
-//
-// NAME
-//
-//   Foil::getBeta
-//
-// DESCRIPTION
-//   Gets current beta for particle
-//
-// PARAMETERS
-//
-//	 coords: particle coordinates
-//   syncpart: the relevant synchronous particle
-//
-// RETURNS
-//   double.
-//
-///////////////////////////////////////////////////////////////////////////
-
+/**
+ * @brief Compute the particle's relativistic beta from its kinetic energy.
+ *
+ * @param[in] coords Particle coordinates supplying the kinetic energy offset @c dE.
+ * @param[in] syncpart Synchronous particle supplying the mass and reference energy.
+ * @return Particle speed divided by the speed of light.
+ */
 double Foil::getBeta(double* coords, SyncPart* syncpart){
 
 	double T = syncpart->getEnergy();
@@ -488,25 +381,13 @@ double Foil::getBeta(double* coords, SyncPart* syncpart){
 
 }
 
-///////////////////////////////////////////////////////////////////////////
-//
-// NAME
-//
-//   Foil::getP
-//
-// DESCRIPTION
-//   Gets current momentum of particle
-//
-// PARAMETERS
-//
-//	 coords: particle coordinates
-//   syncpart: the relevant synchronous particle
-//
-// RETURNS
-//   double.
-//
-///////////////////////////////////////////////////////////////////////////
-
+/**
+ * @brief Compute the particle's momentum magnitude from its kinetic energy.
+ *
+ * @param[in] coords Particle coordinates supplying the kinetic energy offset @c dE.
+ * @param[in] syncpart Synchronous particle supplying the mass and reference energy.
+ * @return Momentum magnitude in GeV/c.
+ */
 double Foil::getP(double* coords, SyncPart* syncpart){
 
 	double T = syncpart->getEnergy();
@@ -519,33 +400,28 @@ double Foil::getP(double* coords, SyncPart* syncpart){
 
 }
 
-///////////////////////////////////////////////////////////////////////////
-//
-// NAME
-//
-//   Foil::takeStep
-//
-// DESCRIPTION
-//   Takes a step in the Foil, allows MCS and ionization energy loss.
-//	 Loses the particle if the energy is too low and updates the tracking params.
-//
-// PARAMETERS
-//
-//	 coords:	particle coordinates
-//   syncpart:	the relevant synchronous particle
-//	 z:			z number of material
-//	 a:			a number of material
-//	 density:	density of material
-//	 stepsize:	the stepsize to be taken
-//	 zrl:		remaining Foil length in the z direction
-//   rl:		remaining Foil length in the direction of particle momentum
-//   foil_flag:	flag for in or out of the Foil.
-//
-// RETURNS
-//   Nothing
-//
-///////////////////////////////////////////////////////////////////////////
-
+/**
+ * @brief Advance a particle through one material step in the full model.
+ *
+ * Applies multiple Coulomb scattering and ionization energy loss. If the
+ * kinetic energy falls below 20 MeV, the particle is transferred to the lost
+ * bunch. Otherwise, the remaining distances and foil flag are updated from
+ * the particle's new direction and position.
+ *
+ * @param[in,out] bunch Tracked bunch containing the particle.
+ * @param[in,out] lostbunch Bunch that receives the particle if it is lost.
+ * @param[in,out] coords Particle coordinates at index @p ip in @p bunch.
+ * @param[in] syncpart Synchronous particle supplying reference kinematics.
+ * @param[in] z Atomic number of the foil material.
+ * @param[in] a Atomic weight of the foil material.
+ * @param[in] density Mass density of the foil material in kg/m³.
+ * @param[in] stepsize Distance traveled along the particle path in meters.
+ * @param[in,out] zrl Remaining longitudinal distance to the downstream face in meters.
+ * @param[out] rl Remaining distance along the particle path in meters, updated if it survives.
+ * @param[out] foil_flag Set to 1 if the particle survives within the transverse
+ *                      bounds and 0 otherwise.
+ * @param[in] ip Index of the particle in @p bunch.
+ */
 void Foil::takeStep(Bunch* bunch, Bunch* lostbunch, double* coords, SyncPart* syncpart, double z, double a, double density, double stepsize, double& zrl, double& rl, int& foil_flag, int ip){
 
 	double beta = Foil::getBeta(coords, syncpart);
@@ -569,28 +445,20 @@ void Foil::takeStep(Bunch* bunch, Bunch* lostbunch, double* coords, SyncPart* sy
 }
 
 
-///////////////////////////////////////////////////////////////////////////
-//
-// NAME
-//
-//   Foil::loseParticle
-//
-// DESCRIPTION
-//   Lose the particle from the alive bunch and add it to the lost bunch
-//
-// PARAMETERS
-//	 coords: particle coordinates
-//   bunch: the primary bunch
-//	 lostbunch: the lost bunch
-//	 nLost:		the number of lost particles in this Foil
-//	 foil_flag:	flag for if particle is still in Foil (and alive)
-//	 zrt:		remaining length in z the particle has in Foil
-//
-// RETURNS
-//   nothing.
-//
-///////////////////////////////////////////////////////////////////////////
-
+/**
+ * @brief Record the particle in the lost bunch and mark it for removal.
+ *
+ * Copies the current coordinates and, when present, the particle ID and
+ * initial coordinates. Turn information is recorded when the source bunch
+ * has both the initial-coordinate and turn-number particle attributes.
+ *
+ * @param[in,out] bunch Tracked bunch in which the particle is marked as lost.
+ * @param[in,out] lostbunch Bunch to which the lost particle is appended.
+ * @param[in] ip Index of the lost particle in @p bunch.
+ * @param[in,out] nLost Loss counter, incremented by one.
+ * @param[out] foil_flag Set to 0 to stop material tracking for this particle.
+ * @param[out] zrl Set to -1 to terminate tracking of the lost particle.
+ */
 void Foil::loseParticle(Bunch* bunch, Bunch* lostbunch, int ip, int& nLost, int& foil_flag, double& zrl){
 
 	double** coords = bunch->coordArr();
@@ -633,18 +501,6 @@ void Foil::loseParticle(Bunch* bunch, Bunch* lostbunch, int ip, int& nLost, int&
 	zrl = -1.;
 
 }
-
-///////////////////////////////////////////////////////////////////////////
-//
-// NAME
-//
-//   Foil::getnHits
-//
-// DESCRIPTION
-//
-//   Returns the accumulated number of foil hits.
-//
-///////////////////////////////////////////////////////////////////////////
 
 int Foil::getnHits() const {
 	return nHits;

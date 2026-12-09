@@ -1,6 +1,8 @@
 import pytest
 
 import os
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from orbit.core.bunch import Bunch
 from orbit.core.foil import Foil
 from orbit.injection import InjectParts
@@ -24,8 +26,6 @@ def read_lines(file):
 
 
 print("Start.")
-myfile = "out10.txt"
-myfile2 = "out11.txt"
 
 xmin = -0.050
 xmax = 0.050
@@ -35,7 +35,7 @@ ymax = 0.050
 thick = 400
 
 foil = Foil(xmin, xmax, ymin, ymax, thick)
-script_dir = os.path.dirname(__file__)
+script_dir = Path(__file__).resolve().parents[1] / "inputs"
 parts_file = os.path.join(script_dir, "parts.dat")
 
 # ------------------------------
@@ -57,13 +57,16 @@ lostbunch = Bunch()
 lostbunch.addPartAttr("LostParticleAttributes")
 
 foil.traverseFoilFullScatter(b, lostbunch)
-b.dumpBunch(myfile)
-main_bunch_400 = read_lines(myfile)
-print(main_bunch_400)
-print("=========LOST BUNCH==========")
-lostbunch.dumpBunch(myfile2)
-lost_bunch_400 = read_lines(myfile2)
-print(lost_bunch_400)
+with TemporaryDirectory() as output_dir:
+    myfile = os.path.join(output_dir, "main_bunch.dat")
+    myfile2 = os.path.join(output_dir, "lost_bunch.dat")
+    b.dumpBunch(myfile)
+    main_bunch_400 = read_lines(myfile)
+    print(main_bunch_400)
+    print("=========LOST BUNCH==========")
+    lostbunch.dumpBunch(myfile2)
+    lost_bunch_400 = read_lines(myfile2)
+    print(lost_bunch_400)
 
 
 def test_main_bunch_400_thickness():
@@ -76,7 +79,3 @@ def test_main_bunch_400_thickness():
 
 def test_lost_bunch_400_thickness():
     assert lost_bunch_400 == ""
-
-
-os.remove(myfile)
-os.remove(myfile2)

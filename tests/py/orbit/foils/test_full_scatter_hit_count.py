@@ -1,12 +1,4 @@
-"""Verify Full Scatter counts entering particles rather than material steps.
-
-Run with:
-    python -m pytest -q tests/examples/Foil/test_full_scatter_hit_count.py
-
-The Full Scatter cases reproduce the former overcount when nHits was
-incremented once per material step inside Foil.cc's tracking loop.
-Thickness is in micrograms/cm^2, matching the existing foil examples.
-"""
+"""Regression checks for hit counting across full-scattering material steps."""
 
 import pytest
 
@@ -45,11 +37,4 @@ def test_one_hit_per_particle_per_traversal(scatter, thickness):
 
     # Absorbed particles also entered once; losses do not change the expectation.
     assert bunch.getSize() + lost.getSize() == entering + 1
-    hits = foil.getnHits()
-
-    print(f"{scatter}, thickness={thickness}: {hits} hits, expected {entering}")
-    assert hits == entering, (
-        f"One traversal by {entering} entering particles recorded {hits} hits "
-        f"({hits - entering} extra); survivors={bunch.getSize()}, "
-        f"lost={lost.getSize()}, thickness={thickness}, scatter={scatter}"
-    )
+    assert foil.getnHits() == entering
