@@ -13472,4 +13472,51 @@
             <parameters/>
         </accElement>
     </HEBT2>
+    <LDmp bpmFrequency="4.025E8" length="36.9" name="LDmp">
+        <accElement length="0.0" name="LDmp_Diag:BPM01" pos="7.275708" type="MARKER">
+            <parameters freqency="402.5E8" length="0.264" orientation="1.0" pos_center="7.143708"/>
+        </accElement>
+        <accElement length="0.505" name="LDmp_Mag:QH01" pos="7.526905" type="QUAD">
+            <parameters aperture="0.1238" aprt_type="1" field="-1.85437"/>
+        </accElement>
+        <accElement length="0.505" name="LDmp_Mag:QV02" pos="11.026905" type="QUAD">
+            <parameters aperture="0.1238" aprt_type="1" field="3.04948"/>
+        </accElement>
+        <accElement length="0.0" name="LDmp_Diag:BPM02" pos="11.278102" type="MARKER">
+            <parameters freqency="402.5E8" length="0.264" orientation="-1.0" pos_center="11.410102"/>
+        </accElement>
+        <accElement length="0.0" name="LDmp_Diag:BSM02" pos="12.046207" type="MARKER">
+            <parameters/>
+        </accElement>
+        <accElement length="0.505" name="LDmp_Mag:QV03" pos="13.526905" type="QUAD">
+            <parameters aperture="0.1238" aprt_type="1" field="1.55628"/>
+        </accElement>
+        <accElement length="0.0" name="LDmp_Diag:BPM03" pos="13.778102" type="MARKER">
+            <parameters freqency="402.5E8" length="0.264" orientation="-1.0" pos_center="13.910102"/>
+        </accElement>
+        <accElement length="0.505" name="LDmp_Mag:QV04" pos="16.026905" type="QUAD">
+            <parameters aperture="0.1238" aprt_type="1" field="0.20973"/>
+        </accElement>
+        <accElement length="0.0" name="LDmp_Diag:BPM04" pos="16.278101999999997" type="MARKER">
+            <parameters freqency="402.5E8" length="0.264" orientation="-1.0" pos_center="16.410102"/>
+        </accElement>
+        <accElement length="0.505" name="LDmp_Mag:QH05" pos="18.526905" type="QUAD">
+            <parameters aperture="0.1238" aprt_type="1" field="-1.85437"/>
+        </accElement>
+        <accElement length="0.0" name="LDmp_Diag:BPM05" pos="18.778101999999997" type="MARKER">
+            <parameters freqency="402.5E8" length="0.264" orientation="-1.0" pos_center="18.910102"/>
+        </accElement>
+        <accElement length="0.0" name="LDmp_Mag:DCH05" pos="19.047097" type="DCH">
+            <parameters B="0.0" effLength="0.33"/>
+        </accElement>
+        <accElement length="0.505" name="LDmp_Mag:QV06" pos="21.026905" type="QUAD">
+            <parameters aperture="0.1238" aprt_type="1" field="1.55628"/>
+        </accElement>
+        <accElement length="0.0" name="LDmp_Diag:BPM06" pos="21.278101999999997" type="MARKER">
+            <parameters freqency="402.5E8" length="0.264" orientation="-1.0" pos_center="21.410102"/>
+        </accElement>
+        <accElement length="0.0" name="LDmp_Mag:DCV06" pos="21.547097" type="DCV">
+            <parameters B="0.0" effLength="0.33"/>
+        </accElement>
+    </LDmp>
 </sns>
