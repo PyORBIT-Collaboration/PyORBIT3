@@ -320,7 +320,7 @@ class LinacTrMatricesController:
                 node.setPosition(pos)
 
         actions.addAction(accNodeExitAction, AccNode.EXIT)
-        accLattice.trackActions(actions)
+        accLattice.trackActions(actions, paramsDict = {})
         self.init()
         return self.trMatrxNodes
 
