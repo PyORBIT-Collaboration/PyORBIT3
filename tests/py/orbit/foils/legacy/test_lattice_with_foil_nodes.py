@@ -6,6 +6,8 @@
 import pytest
 import os
 import random
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from orbit.core.orbit_utils import random as orbit_random
 from orbit.teapot import teapot
@@ -30,12 +32,14 @@ def read_values_from_file(file_path):
 
 random.seed(100)
 orbit_random.seed(0)
-script_dir = os.path.dirname(__file__)
+foil_test_dir = Path(__file__).resolve().parents[1]
+mad_lattice_file = foil_test_dir.parents[2] / "examples" / "Apertures" / "MAD_Lattice" / "LATTICE"
+bunch_input_file = foil_test_dir / "inputs" / "Bm_KV_Uniform_10000"
 print("Start.")
 
 teapot_latt = teapot.TEAPOT_Lattice()
 print("Read MAD.")
-teapot_latt.readMAD(os.path.join(script_dir, "../Apertures/MAD_Lattice/LATTICE"), "RING")
+teapot_latt.readMAD(str(mad_lattice_file), "RING")
 print("Lattice=", teapot_latt.getName(), " length [m] =", teapot_latt.getLength(), " nodes=", len(teapot_latt.getNodes()))
 
 n_drifts = 0
@@ -99,7 +103,7 @@ b.mass(0.93827231)
 b.macroSize(1.0e1)
 energy = 1.0  # Gev
 # get initial bunch from ORBIT_MPI input
-bunch_orbit_to_pyorbit(teapot_latt.getLength(), energy, os.path.join(script_dir, "Bm_KV_Uniform_10000"), b)
+bunch_orbit_to_pyorbit(teapot_latt.getLength(), energy, str(bunch_input_file), b)
 # b.readBunch("parts_in.dat")
 
 b.getSyncParticle().kinEnergy(energy)
@@ -117,17 +121,16 @@ foil.setScatterChoice(scatterchoice)
 # collimator.trackBunch(b,paramsDict)
 foil.track(paramsDict)
 
-# dump ORBIT_MPI bunch to compare results
-bunch_pyorbit_to_orbit(teapot_latt.getLength(), b, "mainbunch.dat")
-bunch_pyorbit_to_orbit(teapot_latt.getLength(), lostbunch, "lostbunch.dat")
-lost_bunch = read_values_from_file("lostbunch.dat")
+# Dump the ORBIT_MPI bunches without writing into the working directory.
+with TemporaryDirectory() as output_dir:
+    main_bunch_file = os.path.join(output_dir, "mainbunch.dat")
+    lost_bunch_file = os.path.join(output_dir, "lostbunch.dat")
+    bunch_pyorbit_to_orbit(teapot_latt.getLength(), b, main_bunch_file)
+    bunch_pyorbit_to_orbit(teapot_latt.getLength(), lostbunch, lost_bunch_file)
+    lost_bunch = read_values_from_file(lost_bunch_file)
 lostbunch.dumpBunch()
 print("Stop.")
 
 
 def test_someshit():
     assert len(lost_bunch) == 0
-
-
-os.remove("mainbunch.dat")
-os.remove("lostbunch.dat")
