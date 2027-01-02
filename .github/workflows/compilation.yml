@@ -109,16 +109,26 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Build with FFTW threads and OpenMP
+      - name: Build with NumPy, FFTW threads, and OpenMP
         run: |
           python3 -m venv .po3
           . .po3/bin/activate
           pip install -U pip
           pip install -r requirements.txt
           pip install -U setuptools
+          pip install 'numpy>=2'
+          # NumPy wheels keep numpy.pc outside pkg-config's default search path.
+          numpy_pc_dir=$(numpy-config --pkgconfigdir)
+          export PKG_CONFIG_PATH="$numpy_pc_dir${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
           pip install --no-build-isolation --editable ".[numpy]" \
+            --config-settings=setup-args="-DUSE_NUMPY=true" \
             --config-settings=setup-args="-DUSE_FFTW_THREADS=true" \
             --config-settings=setup-args="-DUSE_OPENMP=true"
+
+      - name: Check NumPy Bunch API
+        run: |
+          . .po3/bin/activate
+          python -c 'from orbit.core.bunch import Bunch; bunch = Bunch(); bunch.addParticles([[0.0] * 6]); assert bunch.coordinates().shape == (1, 6)'
 
       - name: Test
         run: |
